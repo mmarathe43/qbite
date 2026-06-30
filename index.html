@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QueueBite 🍽</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #12001F;
+  --card: #1E0A30;
+  --card2: #2A1240;
+  --yellow: #FFF01F;
+  --pink: #FF2D78;
+  --cyan: #00E5FF;
+  --orange: #FF6B00;
+  --green: #00FF9F;
+  --purple: #BF5AF2;
+  --white: #FDFCFF;
+  --muted: #9980B0;
+  --r: 18px;
+  --rs: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;overflow:hidden;}
+
+/* ── SCREENS ── */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;will-change:transform;}
+.screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none;}
+.screen.slide-left{transform:translateX(-100%);opacity:0;pointer-events:none;}
+
+/* ── MARQUEE ── */
+.marquee-wrap{background:var(--yellow);overflow:hidden;height:28px;display:flex;align-items:center;flex-shrink:0;}
+.marquee-track{display:flex;gap:0;animation:marquee 20s linear infinite;white-space:nowrap;}
+.marquee-track span{font-family:'Boogaloo',sans-serif;font-size:13px;color:#12001F;padding:0 20px;letter-spacing:.5px;}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;padding:16px 18px 10px;gap:12px;flex-shrink:0;}
+.back-btn{background:var(--card2);border:none;color:var(--white);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;flex-shrink:0;border:1.5px solid rgba(255,255,255,.08);}
+.logo{font-family:'Boogaloo',sans-serif;font-size:26px;color:var(--yellow);letter-spacing:-.5px;text-shadow:0 0 20px rgba(255,240,31,.5);}
+.logo-sub{font-size:10px;color:var(--muted);font-weight:500;margin-left:auto;letter-spacing:.5px;text-transform:uppercase;}
+
+/* ── HOME ── */
+#home{background:var(--bg);}
+.home-hero{padding:20px 18px 0;position:relative;}
+.home-greeting{color:var(--muted);font-size:14px;font-weight:500;margin-bottom:6px;}
+.home-headline{font-family:'Boogaloo',sans-serif;font-size:36px;line-height:1.05;margin-bottom:4px;}
+.home-headline .hl-pink{color:var(--pink);}
+.home-headline .hl-cyan{color:var(--cyan);}
+.home-headline .hl-yellow{color:var(--yellow);}
+.hero-dino{position:absolute;right:18px;top:16px;font-size:52px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+.search-bar{margin:18px 18px 0;background:var(--card);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:10px;border:1.5px solid var(--card2);}
+.search-bar input{background:none;border:none;outline:none;color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;flex:1;}
+.search-bar input::placeholder{color:var(--muted);}
+.section-label{padding:20px 18px 10px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.rest-list{padding:0 18px 24px;display:flex;flex-direction:column;gap:14px;}
+
+/* ── RESTAURANT CARD ── */
+.rest-card{background:var(--card);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .15s;border:1.5px solid var(--card2);position:relative;}
+.rest-card:active{transform:scale(.97);}
+.rest-card-banner{height:120px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.rest-card-banner::before{content:'';position:absolute;inset:0;opacity:.35;}
+.rest-card-banner.ind::before{background:linear-gradient(135deg,#FF6B00,#FF2D78);}
+.rest-card-banner.jap::before{background:linear-gradient(135deg,#00E5FF,#BF5AF2);}
+.rest-card-banner.ita::before{background:linear-gradient(135deg,#00FF9F,#00E5FF);}
+.rest-card-banner.kor::before{background:linear-gradient(135deg,#FF2D78,#BF5AF2);}
+.rest-card-emoji{font-size:58px;position:relative;z-index:1;filter:drop-shadow(0 4px 16px rgba(0,0,0,.4));}
+.wait-badge{position:absolute;top:12px;right:12px;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;z-index:2;backdrop-filter:blur(8px);}
+.wait-badge.low{background:rgba(0,255,159,.15);color:var(--green);border:1px solid rgba(0,255,159,.4);}
+.wait-badge.mid{background:rgba(255,240,31,.15);color:var(--yellow);border:1px solid rgba(255,240,31,.4);}
+.wait-badge.high{background:rgba(255,45,120,.15);color:var(--pink);border:1px solid rgba(255,45,120,.4);}
+.wait-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 1.2s ease infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rest-card-body{padding:14px 16px 16px;}
+.rest-name{font-family:'Boogaloo',sans-serif;font-size:20px;margin-bottom:5px;}
+.rest-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rest-cuisine{color:var(--muted);font-size:13px;}
+.rest-chip{background:rgba(255,240,31,.1);border:1px solid rgba(255,240,31,.25);border-radius:20px;padding:3px 10px;font-size:12px;color:var(--yellow);font-weight:600;}
+.rest-chip.pink{background:rgba(255,45,120,.1);border-color:rgba(255,45,120,.3);color:var(--pink);}
+
+/* ── DETAIL ── */
+#detail{background:var(--bg);}
+.detail-banner{height:200px;display:flex;align-items:center;justify-content:center;font-size:90px;position:relative;overflow:hidden;flex-shrink:0;}
+.detail-banner-bg{position:absolute;inset:0;opacity:.4;}
+.detail-banner-bg.ind{background:linear-gradient(135deg,#FF6B00,#FF2D78);}
+.detail-banner-bg.jap{background:linear-gradient(135deg,#00E5FF,#BF5AF2);}
+.detail-banner-bg.ita{background:linear-gradient(135deg,#00FF9F,#00E5FF);}
+.detail-banner-bg.kor{background:linear-gradient(135deg,#FF2D78,#BF5AF2);}
+.detail-banner-fade{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(--bg));}
+.topbar-abs{position:absolute;top:0;left:0;right:0;background:none;padding:16px 18px;}
+.detail-body{padding:0 18px 110px;}
+.detail-name{font-family:'Boogaloo',sans-serif;font-size:30px;margin-bottom:10px;}
+.pills-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+.pill{border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.pill.yellow{background:rgba(255,240,31,.12);border:1px solid rgba(255,240,31,.3);color:var(--yellow);}
+.pill.green{background:rgba(0,255,159,.1);border:1px solid rgba(0,255,159,.3);color:var(--green);}
+.pill.pink{background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.3);color:var(--pink);}
+.sec-title{font-family:'Boogaloo',sans-serif;font-size:20px;margin-bottom:12px;margin-top:22px;color:var(--yellow);}
+.menu-item{background:var(--card);border-radius:var(--rs);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border:1px solid var(--card2);}
+.mi-name{font-weight:600;font-size:15px;margin-bottom:2px;}
+.mi-desc{font-size:12px;color:var(--muted);}
+.mi-price{font-family:'Boogaloo',sans-serif;font-size:18px;color:var(--yellow);flex-shrink:0;margin-left:12px;}
+.fixed-bottom{position:fixed;bottom:0;left:0;right:0;padding:16px 18px 28px;background:linear-gradient(to top,var(--bg) 70%,transparent);}
+.btn-main{width:100%;border:none;border-radius:16px;padding:18px;font-family:'Boogaloo',sans-serif;font-size:20px;cursor:pointer;transition:transform .1s,filter .1s;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-main.yellow{background:var(--yellow);color:#12001F;}
+.btn-main.yellow:active{transform:scale(.96);filter:brightness(.9);}
+.btn-main.ghost{background:var(--card2);color:var(--white);border:1.5px solid var(--card);}
+.btn-main.ghost:active{transform:scale(.96);}
+.btn-main.pink{background:var(--pink);color:var(--white);}
+.btn-main.pink:active{transform:scale(.96);filter:brightness(.9);}
+
+/* ── JOIN ── */
+#join{background:var(--bg);}
+.join-body{padding:4px 18px 120px;}
+.join-title{font-family:'Boogaloo',sans-serif;font-size:30px;margin-bottom:4px;}
+.join-sub{color:var(--muted);font-size:14px;margin-bottom:24px;}
+.inp-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;}
+.inp{width:100%;background:var(--card);border:1.5px solid var(--card2);border-radius:var(--rs);padding:16px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:16px;outline:none;transition:border-color .2s;margin-bottom:16px;}
+.inp:focus{border-color:var(--yellow);}
+.party-row{display:flex;gap:8px;margin-bottom:20px;}
+.party-btn{flex:1;background:var(--card);border:1.5px solid var(--card2);border-radius:var(--rs);padding:14px 8px;color:var(--white);font-family:'Boogaloo',sans-serif;font-size:20px;cursor:pointer;transition:all .15s;text-align:center;}
+.party-btn.active{background:rgba(255,240,31,.12);border-color:var(--yellow);color:var(--yellow);}
+
+/* ── QUEUE ── */
+#queue{background:var(--bg);}
+.q-topbar{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;display:flex;align-items:center;gap:12px;}
+.q-rest-name{font-family:'Boogaloo',sans-serif;font-size:20px;}
+.q-sub{font-size:12px;color:var(--muted);font-weight:500;}
+.q-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;}
+.q-tab{flex:1;padding:13px 8px;text-align:center;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;transition:all .2s;}
+.q-tab.active{color:var(--yellow);border-bottom-color:var(--yellow);}
+.q-scroll{flex:1;overflow-y:auto;}
+
+/* ── STATUS TAB ── */
+#ts{padding:24px 18px 120px;}
+.neon-ring-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:28px;}
+.neon-ring{width:200px;height:200px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
+.neon-ring::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--yellow) 0% var(--ring-pct,46%),var(--card2) var(--ring-pct,46%) 100%);animation:spin 3s linear infinite;}
+.neon-ring::after{content:'';position:absolute;inset:0px;border-radius:50%;background:var(--bg);}
+.neon-ring-inner{position:relative;z-index:2;text-align:center;}
+.q-num{font-family:'Boogaloo',sans-serif;font-size:100px;line-height:1;color:var(--yellow);text-shadow:0 0 30px rgba(255,240,31,.6);}
+.q-num-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:-4px;}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.q-ahead-txt{font-size:14px;color:var(--muted);margin-top:12px;text-align:center;}
+.q-ahead-txt strong{color:var(--white);}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--card);border-radius:16px;padding:16px 14px;border:1px solid var(--card2);}
+.stat-val{font-family:'Boogaloo',sans-serif;font-size:30px;line-height:1;margin-bottom:4px;}
+.stat-val.yellow{color:var(--yellow);}
+.stat-val.cyan{color:var(--cyan);}
+.stat-val.green{color:var(--green);}
+.stat-val.pink{color:var(--pink);}
+.stat-lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.notify-card{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);border-radius:16px;padding:16px 18px;display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
+.notify-icon{font-size:26px;flex-shrink:0;margin-top:2px;}
+.notify-txt{font-size:13px;color:var(--cyan);line-height:1.55;font-weight:500;}
+
+/* ── MENU TAB ── */
+#tm{padding:16px 18px 100px;display:none;}
+
+/* ── GAME TAB ── */
+#tg{display:none;flex-direction:column;min-height:100%;}
+.lb-panel{background:var(--card);border-bottom:1px solid rgba(255,255,255,.06);padding:14px 18px;flex-shrink:0;}
+.lb-head{font-family:'Boogaloo',sans-serif;font-size:17px;color:var(--yellow);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.lb-subtitle{font-size:11px;color:var(--muted);font-weight:500;}
+.lb-rows{display:flex;flex-direction:column;gap:7px;}
+.lb-row{display:flex;align-items:center;gap:10px;font-size:13px;}
+.lb-rank{font-family:'Boogaloo',sans-serif;font-size:15px;width:26px;text-align:center;flex-shrink:0;}
+.lb-rank.r1{color:#FFD700;}
+.lb-rank.r2{color:#C0C0C0;}
+.lb-rank.r3{color:#CD7F32;}
+.lb-name{flex:1;font-weight:500;}
+.lb-score{font-family:'Boogaloo',sans-serif;font-size:15px;color:var(--yellow);}
+.you-tag{background:rgba(255,240,31,.15);border-radius:6px;padding:1px 7px;font-size:10px;color:var(--yellow);font-weight:700;border:1px solid rgba(255,240,31,.3);}
+.game-wrap{flex:1;position:relative;overflow:hidden;background:#0A001A;min-height:300px;}
+#gc{width:100%;height:100%;display:block;}
+.score-hud{position:absolute;top:12px;left:16px;z-index:10;display:flex;flex-direction:column;gap:4px;}
+.score-hud-num{font-family:'Boogaloo',sans-serif;font-size:28px;color:var(--yellow);text-shadow:0 0 14px rgba(255,240,31,.6);line-height:1;}
+.score-hud-lbl{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.combo-hud{position:absolute;top:12px;right:16px;z-index:10;font-family:'Boogaloo',sans-serif;font-size:18px;color:var(--pink);text-shadow:0 0 12px rgba(255,45,120,.7);display:none;}
+.speed-hud{position:absolute;bottom:28px;right:16px;z-index:10;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:10px;}
+.speed-hud.s1{background:rgba(0,255,159,.12);color:var(--green);border:1px solid rgba(0,255,159,.3);}
+.speed-hud.s2{background:rgba(255,240,31,.12);color:var(--yellow);border:1px solid rgba(255,240,31,.3);}
+.speed-hud.s3{background:rgba(255,107,0,.15);color:var(--orange);border:1px solid rgba(255,107,0,.4);}
+.speed-hud.s4{background:rgba(255,45,120,.15);color:var(--pink);border:1px solid rgba(255,45,120,.4);}
+.powerup-hud{position:absolute;bottom:28px;left:16px;z-index:10;display:none;align-items:center;gap:6px;font-size:12px;font-weight:700;}
+.pu-timer{width:44px;height:6px;background:var(--card2);border-radius:3px;overflow:hidden;}
+.pu-fill{height:100%;border-radius:3px;transition:width .1s linear;}
+.g-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,0,26,.88);backdrop-filter:blur(6px);z-index:20;padding:24px;text-align:center;}
+.g-overlay h3{font-family:'Boogaloo',sans-serif;font-size:26px;margin-bottom:6px;}
+.g-overlay p{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.5;}
+.g-score-big{font-family:'Boogaloo',sans-serif;font-size:60px;color:var(--yellow);text-shadow:0 0 30px rgba(255,240,31,.5);line-height:1;margin-bottom:4px;}
+.g-rank{font-size:15px;font-weight:600;margin-bottom:20px;}
+.g-btn{border:none;border-radius:14px;padding:15px 36px;font-family:'Boogaloo',sans-serif;font-size:19px;cursor:pointer;}
+.g-btn.start{background:var(--yellow);color:#12001F;}
+.g-btn.retry{background:var(--pink);color:#fff;}
+.tips-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;justify-content:center;}
+.tip-chip{background:rgba(255,255,255,.06);border-radius:10px;padding:5px 12px;font-size:12px;color:var(--muted);}
+.tip-chip span{margin-right:4px;}
+.game-pad{height:80px;flex-shrink:0;}
+
+/* ── SEATED ── */
+#seated{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s;}
+#seated.show{opacity:1;pointer-events:all;}
+.seated-emoji{font-size:72px;animation:bounce .5s ease infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+.seated-title{font-family:'Boogaloo',sans-serif;font-size:38px;color:var(--green);margin:12px 0 6px;text-shadow:0 0 30px rgba(0,255,159,.4);}
+.seated-sub{color:var(--muted);font-size:15px;margin-bottom:24px;}
+.table-big{font-family:'Boogaloo',sans-serif;font-size:96px;color:var(--yellow);text-shadow:0 0 40px rgba(255,240,31,.5);line-height:1;}
+.table-lbl{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin-bottom:32px;}
+.confetti-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.cp{position:absolute;width:9px;height:9px;border-radius:2px;animation:cffall 2.2s ease-in forwards;}
+@keyframes cffall{from{opacity:1;transform:translateY(-10px) rotate(0deg);}to{opacity:0;transform:translateY(110vh) rotate(800deg);}}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:20px;left:16px;right:16px;background:var(--card2);border:1.5px solid var(--card);border-radius:14px;padding:14px 18px;z-index:200;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;transform:translateY(-90px);opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── FLOATING SCORE ── */
+.float-score{position:absolute;font-family:'Boogaloo',sans-serif;font-size:20px;pointer-events:none;z-index:30;animation:floatUp .8s ease forwards;}
+@keyframes floatUp{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-60px);}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><span id="toast-icon">📞</span> <span id="toast-msg">Calling you now!</span></div>
+<div id="seated">
+  <div class="confetti-bg" id="cfbg"></div>
+  <div class="seated-emoji">🎉</div>
+  <div class="seated-title">Your Table!</div>
+  <div class="seated-sub">Head to the host stand, they're expecting you</div>
+  <div class="table-big" id="table-num">B3</div>
+  <div class="table-lbl">Your Table Number</div>
+  <button class="btn-main yellow" style="max-width:280px;" onclick="dismissSeated()">Let's go! →</button>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="home">
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>🦕 Beat the leaderboard</span><span>⏱ See real wait times</span><span>🎮 Play while you wait</span><span>🍕 Browse the menu</span><span>📞 We call when ready</span>
+      <span>🦕 Beat the leaderboard</span><span>⏱ See real wait times</span><span>🎮 Play while you wait</span><span>🍕 Browse the menu</span><span>📞 We call when ready</span>
+    </div>
+  </div>
+  <div class="topbar">
+    <div class="logo">🍽 QueueBite</div>
+    <div class="logo-sub">Hunger Inc · Mumbai</div>
+  </div>
+  <div class="home-hero">
+    <div class="home-greeting">Good evening, Malhar 👋</div>
+    <div class="home-headline"><span class="hl-yellow">Skip</span> the line.<br><span class="hl-pink">Own</span> the <span class="hl-cyan">wait.</span></div>
+    <div class="hero-dino">🦕</div>
+  </div>
+  <div class="search-bar">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#9980B0" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search restaurants, cuisines…">
+  </div>
+  <div class="section-label">Hunger Inc. Restaurants · Sorted by wait time</div>
+  <div class="rest-list" id="rest-list"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen hidden" id="detail">
+  <div class="detail-banner" id="d-banner">
+    <div class="detail-banner-bg" id="d-bg"></div>
+    <div class="detail-banner-fade"></div>
+    <div class="topbar topbar-abs"><button class="back-btn" onclick="goBack('detail','home')">←</button></div>
+    <span id="d-emoji" style="position:relative;z-index:1;filter:drop-shadow(0 6px 20px rgba(0,0,0,.5));font-size:90px;"></span>
+  </div>
+  <div class="detail-body">
+    <div class="detail-name" id="d-name"></div>
+    <div class="pills-row" id="d-pills"></div>
+    <div class="sec-title">Menu Highlights</div>
+    <div id="d-menu"></div>
+  </div>
+  <div class="fixed-bottom">
+    <button class="btn-main yellow" onclick="goTo('detail','join')">Join Queue 🎟</button>
+  </div>
+</div>
+
+<!-- JOIN -->
+<div class="screen hidden" id="join">
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>🦕 Beat the leaderboard</span><span>⏱ Claim your spot</span><span>🎮 Game starts once you join</span><span>📞 IVR call when it's your turn</span>
+      <span>🦕 Beat the leaderboard</span><span>⏱ Claim your spot</span><span>🎮 Game starts once you join</span><span>📞 IVR call when it's your turn</span>
+    </div>
+  </div>
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack('join','detail')">←</button>
+    <div style="font-family:'Boogaloo',sans-serif;font-size:22px;">Claim your spot</div>
+  </div>
+  <div class="join-body">
+    <div class="join-title">Almost in! 🎟</div>
+    <div class="join-sub">We'll ring you the moment your table's ready.</div>
+    <label class="inp-label">Your Name</label>
+    <input class="inp" id="j-name" type="text" placeholder="Malhar" value="Malhar">
+    <label class="inp-label">Mobile (IVR call)</label>
+    <input class="inp" id="j-phone" type="tel" placeholder="+91 98765 43210" value="+91 98765 43210">
+    <label class="inp-label">Party Size</label>
+    <div class="party-row">
+      <button class="party-btn" onclick="setPax(1)">1</button>
+      <button class="party-btn active" onclick="setPax(2)">2</button>
+      <button class="party-btn" onclick="setPax(3)">3</button>
+      <button class="party-btn" onclick="setPax(4)">4+</button>
+    </div>
+  </div>
+  <div class="fixed-bottom">
+    <button class="btn-main pink" onclick="joinQueue()">Confirm & Join 🚀</button>
+  </div>
+</div>
+
+<!-- QUEUE -->
+<div class="screen hidden" id="queue">
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>🏆 Leaderboard challenge active</span><span>🦕 Tap PLAY to compete</span><span>⬆️ Double-jump available</span><span>⭐ Grab power-ups for bonus points</span><span>🌶 Speed increases over time</span>
+      <span>🏆 Leaderboard challenge active</span><span>🦕 Tap PLAY to compete</span><span>⬆️ Double-jump available</span><span>⭐ Grab power-ups for bonus points</span><span>🌶 Speed increases over time</span>
+    </div>
+  </div>
+  <div class="q-topbar">
+    <button class="back-btn" onclick="goBack('queue','home')">←</button>
+    <div><div class="q-rest-name" id="q-rname"></div><div class="q-sub">You're queued up 🎯</div></div>
+  </div>
+  <div class="q-tabs">
+    <div class="q-tab active" id="tb-status" onclick="switchTab('s')">Status</div>
+    <div class="q-tab" id="tb-menu" onclick="switchTab('m')">Menu</div>
+    <div class="q-tab" id="tb-game" onclick="switchTab('g')">🦕 Play</div>
+  </div>
+  <div class="q-scroll">
+    <!-- STATUS -->
+    <div id="ts">
+      <div class="neon-ring-wrap">
+        <div class="neon-ring" id="neon-ring" style="--ring-pct:46%">
+          <div class="neon-ring-inner">
+            <div class="q-num" id="q-num">7</div>
+            <div class="q-num-label">Your number</div>
+          </div>
+        </div>
+        <div class="q-ahead-txt" id="q-ahead-txt"><strong>6 parties</strong> ahead of you</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val yellow" id="q-wait-val">~24</div><div class="stat-lbl">Min Est.</div></div>
+        <div class="stat-card"><div class="stat-val cyan" id="q-pos-val">7 / 13</div><div class="stat-lbl">Position</div></div>
+        <div class="stat-card"><div class="stat-val green" id="q-seated-val">14</div><div class="stat-lbl">Seated Today</div></div>
+        <div class="stat-card"><div class="stat-val pink">⭐ Play</div><div class="stat-lbl">Beat Leaderboard</div></div>
+      </div>
+      <div class="notify-card">
+        <div class="notify-icon">📞</div>
+        <div class="notify-txt">We'll call <strong id="q-phone-show">+91 98765 43210</strong> the moment your table's ready. Keep your phone on!</div>
+      </div>
+      <button class="btn-main ghost" style="margin-bottom:10px;" onclick="simulateSeat()">🧪 Demo: Simulate my turn</button>
+    </div>
+    <!-- MENU -->
+    <div id="tm"><div id="tm-content"></div></div>
+    <!-- GAME -->
+    <div id="tg">
+      <div class="lb-panel">
+        <div class="lb-head"><span>🏆 <span id="lb-rname"></span> Hall of Fame</span><span class="lb-subtitle">All-time top scores</span></div>
+        <div class="lb-rows" id="lb-rows"></div>
+      </div>
+      <div class="game-wrap" id="game-wrap">
+        <canvas id="gc"></canvas>
+        <div class="score-hud"><div class="score-hud-num" id="score-hud">0</div><div class="score-hud-lbl">Score</div></div>
+        <div class="combo-hud" id="combo-hud">x2 COMBO!</div>
+        <div class="speed-hud s1" id="speed-hud">🌱 Slow Burn</div>
+        <div class="powerup-hud" id="pu-hud"><span id="pu-icon">⭐</span><div class="pu-timer"><div class="pu-fill" id="pu-fill" style="background:var(--yellow);width:100%;"></div></div></div>
+        <div class="g-overlay" id="g-overlay">
+          <div style="font-size:56px;margin-bottom:8px;">🦕</div>
+          <h3>Hall of Fame Challenge</h3>
+          <div class="tips-row">
+            <div class="tip-chip"><span>👆</span>Tap to jump</div>
+            <div class="tip-chip"><span>👆👆</span>Double-jump</div>
+            <div class="tip-chip"><span>⭐</span>Star = invincible</div>
+            <div class="tip-chip"><span>🌶</span>Chili = slow-mo</div>
+            <div class="tip-chip"><span>🪙</span>Coins = +50pts</div>
+          </div>
+          <p>Dodge cacti, grab power-ups, climb the leaderboard. Your score gets saved to this restaurant forever.</p>
+          <button class="g-btn start" id="g-start-btn" onclick="startGame()">Start Game 🚀</button>
+        </div>
+      </div>
+      <div class="game-pad"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== DATA ====== */
+const rests = [
+  {id:1,name:"The Bombay Canteen",cuisine:"Modern Indian · Lower Parel",emoji:"🍛",cls:"ind",wait:28,q:11,cap:90,
+   menu:[{n:"Ghost Crab Bun",d:"Soft bun, spiced crab, curry leaf butter",p:"₹495"},{n:"Pork Sukka Dosa",d:"Coastal pork sukka, crisp dosa",p:"₹545"},{n:"Coorgi Pork Chilli Fry",d:"Black pepper, kachampuli vinegar",p:"₹575"},{n:"Thecha Bun Maska",d:"Spiced chilli butter, soft pao",p:"₹245"}],
+   lb:[{nm:"Priya S.",sc:1840},{nm:"Arjun M.",sc:1620},{nm:"Rohan K.",sc:1410},{nm:"Sneha P.",sc:1280},{nm:"Vikram D.",sc:980}]},
+  {id:2,name:"O Pedro",cuisine:"Goan · BKC",emoji:"🦐",cls:"jap",wait:18,q:7,cap:60,
+   menu:[{n:"Pedro's World Famous Buff Burger",d:"Buffalo patty, recheado, brioche",p:"₹595"},{n:"Mushroom Ceviche",d:"Pickled local mushrooms, citrus",p:"₹495"},{n:"Goan Sausage Pulao",d:"Smoked chouriço, fragrant rice",p:"₹545"},{n:"Bebinca",d:"Layered Goan dessert, jaggery",p:"₹325"}],
+   lb:[{nm:"Kenji T.",sc:3100},{nm:"Malhar V.",sc:2950},{nm:"Akane W.",sc:2200},{nm:"Siddharth R.",sc:1900},{nm:"Neha B.",sc:1500}]},
+  {id:3,name:"Bombay Sweet Shop",cuisine:"Modern Mithai · Worli",emoji:"🍬",cls:"ita",wait:4,q:2,cap:25,
+   menu:[{n:"Sohan Halwa Bark",d:"Lucknow-style halwa, chocolate shell",p:"₹180"},{n:"Motichoor Laddoo",d:"Classic, slow-fried gram flour pearls",p:"₹120"},{n:"Kaju Katli Box",d:"Cashew fudge, edible silver leaf",p:"₹450"},{n:"Filter Coffee Barfi",d:"South Indian filter coffee fudge",p:"₹200"}],
+   lb:[{nm:"Sofia C.",sc:2700},{nm:"Marco L.",sc:2100},{nm:"Ananya J.",sc:1850},{nm:"Diego F.",sc:1600},{nm:"Pooja M.",sc:1200}]},
+  {id:4,name:"Veronica's",cuisine:"All-Day Bar & Diner · Khar",emoji:"🍹",cls:"kor",wait:32,q:13,cap:55,
+   menu:[{n:"Dirty Fries",d:"Loaded fries, cheese, spiced mince",p:"₹425"},{n:"Veronica's Fried Chicken",d:"Buttermilk-brined, hot honey",p:"₹495"},{n:"Frozen Margarita",d:"Tequila, lime, salt rim",p:"₹495"},{n:"Smash Burger",d:"Double patty, American cheese",p:"₹525"}],
+   lb:[{nm:"Ji-hoon K.",sc:4200},{nm:"Yuna P.",sc:3800},{nm:"Rahul A.",sc:2900},{nm:"Seo-yeon C.",sc:2500},{nm:"Aditya S.",sc:2100}]}
+];
+
+let cur=null, pax=2, activeTab='s';
+
+/* ====== HOME ====== */
+function renderHome(){
+  document.getElementById('rest-list').innerHTML=rests.map(r=>{
+    const wc=r.wait<10?'low':r.wait<25?'mid':'high';
+    return `<div class="rest-card" onclick="openRest(${r.id})">
+      <div class="rest-card-banner ${r.cls}">
+        <span class="rest-card-emoji">${r.emoji}</span>
+        <div class="wait-badge ${wc}"><div class="wait-dot"></div>${r.wait} min wait</div>
+      </div>
+      <div class="rest-card-body">
+        <div class="rest-name">${r.name}</div>
+        <div class="rest-meta">
+          <span class="rest-cuisine">${r.cuisine}</span>
+          <span class="rest-chip">${r.q} in queue</span>
+          ${r.wait>20?'<span class="rest-chip pink">Busy</span>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ====== NAV ====== */
+function goTo(f,t){document.getElementById(f).classList.add('slide-left');document.getElementById(t).classList.remove('hidden','slide-left');}
+function goBack(f,t){document.getElementById(f).classList.add('hidden');document.getElementById(t).classList.remove('slide-left','hidden');}
+
+/* ====== DETAIL ====== */
+function openRest(id){
+  cur=rests.find(r=>r.id===id);
+  document.getElementById('d-emoji').textContent=cur.emoji;
+  document.getElementById('d-bg').className='detail-banner-bg '+cur.cls;
+  document.getElementById('d-name').textContent=cur.name;
+  const wc=cur.wait<10?'green':cur.wait<25?'yellow':'pink';
+  document.getElementById('d-pills').innerHTML=
+    `<div class="pill ${wc}">⏱ ~${cur.wait} min</div>
+     <div class="pill yellow">👥 ${cur.q} in queue</div>
+     <div class="pill green">🪑 ${cur.cap} seats</div>`;
+  document.getElementById('d-menu').innerHTML=cur.menu.map(m=>
+    `<div class="menu-item"><div><div class="mi-name">${m.n}</div><div class="mi-desc">${m.d}</div></div><div class="mi-price">${m.p}</div></div>`
+  ).join('');
+  goTo('home','detail');
+}
+
+/* ====== JOIN ====== */
+function setPax(n){pax=n;document.querySelectorAll('.party-btn').forEach((b,i)=>b.classList.toggle('active',i+1===n));}
+function joinQueue(){
+  const name=document.getElementById('j-name').value||'Guest';
+  const phone=document.getElementById('j-phone').value||'';
+  const qn=cur.q+1, ahead=qn-1;
+  document.getElementById('q-rname').textContent=cur.name;
+  document.getElementById('q-num').textContent=qn;
+  document.getElementById('q-ahead-txt').innerHTML=`<strong>${ahead} ${ahead===1?'party':'parties'}</strong> ahead of you`;
+  document.getElementById('q-wait-val').textContent=`~${cur.wait}`;
+  document.getElementById('q-pos-val').textContent=`${qn} / ${qn+4}`;
+  document.getElementById('q-seated-val').textContent=Math.floor(Math.random()*18)+8;
+  document.getElementById('q-phone-show').textContent=phone;
+  document.getElementById('lb-rname').textContent=cur.name;
+  // ring pct: further back = less ring
+  const pct=Math.max(5,100-ahead*12);
+  document.getElementById('neon-ring').style.setProperty('--ring-pct',pct+'%');
+  // menu
+  document.getElementById('tm-content').innerHTML=cur.menu.map(m=>
+    `<div class="menu-item"><div><div class="mi-name">${m.n}</div><div class="mi-desc">${m.d}</div></div><div class="mi-price">${m.p}</div></div>`
+  ).join('');
+  renderLB(cur.lb);
+  switchTab('s');
+  goTo('join','queue');
+}
+
+/* ====== TABS ====== */
+function switchTab(t){
+  activeTab=t;
+  ['s','m','g'].forEach(x=>{
+    document.getElementById('t'+x).style.display='none';
+    document.getElementById('tb-'+(x==='s'?'status':x==='m'?'menu':'game')).classList.remove('active');
+  });
+  document.getElementById('t'+t).style.display=t==='g'?'flex':'block';
+  document.getElementById('tb-'+(t==='s'?'status':t==='m'?'menu':'game')).classList.add('active');
+  if(t==='g') setTimeout(resizeCanvas,50);
+}
+
+/* ====== LEADERBOARD ====== */
+function renderLB(lb){
+  const medals=['r1','r2','r3'];
+  document.getElementById('lb-rows').innerHTML=lb.slice(0,5).map((r,i)=>
+    `<div class="lb-row">
+      <div class="lb-rank ${medals[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+      <div class="lb-name">${r.nm}${r.you?'<span class="you-tag">YOU</span>':''}</div>
+      <div class="lb-score">${r.sc.toLocaleString()}</div>
+    </div>`
+  ).join('');
+}
+
+/* ====== SEATED ====== */
+function simulateSeat(){
+  const tables=['A4','B2','C1','D3','A2','B5','C3'];
+  document.getElementById('table-num').textContent=tables[Math.floor(Math.random()*tables.length)];
+  document.getElementById('seated').classList.add('show');
+  showConfetti();
+  showToast('📞','Calling +91 98765 43210 right now…');
+}
+function dismissSeated(){
+  document.getElementById('seated').classList.remove('show');
+  document.getElementById('cfbg').innerHTML='';
+  document.getElementById('queue').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden','slide-left');
+}
+function showConfetti(){
+  const w=document.getElementById('cfbg');w.innerHTML='';
+  const cols=['#FFF01F','#FF2D78','#00E5FF','#FF6B00','#00FF9F','#BF5AF2'];
+  for(let i=0;i<80;i++){
+    const e=document.createElement('div');e.className='cp';
+    e.style.cssText=`left:${Math.random()*100}%;top:-12px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*1.8}s;animation-duration:${1.6+Math.random()*1.4}s;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    w.appendChild(e);
+  }
+}
+function showToast(icon,msg){
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ====== GAME ENGINE ====== */
+const canvas=document.getElementById('gc');
+const ctx=canvas.getContext('2d');
+let G={state:'idle'};
+
+function resizeCanvas(){
+  const w=document.getElementById('game-wrap');
+  canvas.width=w.clientWidth;canvas.height=w.clientHeight||320;
+}
+
+const SPEEDS=[
+  {name:'🌱 Slow Burn',cls:'s1',spd:4},
+  {name:'🌶 Spicy',cls:'s2',spd:7},
+  {name:'🔥 Inferno',cls:'s3',spd:10.5},
+  {name:'💀 Insane',cls:'s4',spd:14}
+];
+
+function initGame(){
+  resizeCanvas();
+  const ground=canvas.height-60;
+  G={
+    state:'running',score:0,frame:0,
+    dino:{x:70,y:ground,w:38,h:46,vy:0,ground,jumps:0,maxJumps:2,invincible:false,slow:false,trail:[]},
+    obstacles:[],coins:[],powerups:[],particles:[],floatTexts:[],
+    speed:4,speedIdx:0,
+    combo:0,comboTimer:0,
+    nearMiss:false,
+    puActive:null,puTimer:0,
+    nextObstacle:80,nextCoin:120,nextPU:300,
+    bgStars:[],speedLines:[]
+  };
+  // generate bg stars
+  for(let i=0;i<60;i++) G.bgStars.push({x:Math.random()*canvas.width,y:Math.random()*(canvas.height-80),r:Math.random()*1.5+.5,b:Math.random()});
+}
+
+function startGame(){
+  document.getElementById('g-overlay').style.display='none';
+  initGame();
+  canvas.addEventListener('click',onJump);canvas.addEventListener('touchstart',onJump,{passive:true});
+  document.addEventListener('keydown',onKey);
+  loop();
+}
+
+function onJump(e){e.preventDefault&&e.preventDefault();doJump();}
+function onKey(e){if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();doJump();}}
+function doJump(){
+  if(!G||G.state!=='running') return;
+  const d=G.dino;
+  if(d.jumps<d.maxJumps){d.vy=-15;d.jumps++;if(d.jumps===2)spawnFloatText(d.x+d.w/2,d.y,'Double jump! ✌️','#00E5FF');}
+}
+
+function spawnFloatText(x,y,txt,col){G.floatTexts.push({x,y,txt,col,t:0});}
+function spawnParticles(x,y,col,n=8){
+  for(let i=0;i<n;i++) G.particles.push({x,y,vx:(Math.random()-0.5)*6,vy:(Math.random()-2.5)*6,col,t:0,life:0.6+Math.random()*0.4});
+}
+
+function spawnFloatScoreEl(x,y,txt){
+  const gw=document.getElementById('game-wrap');
+  const el=document.createElement('div');
+  el.className='float-score';el.textContent=txt;
+  el.style.left=x+'px';el.style.top=y+'px';el.style.color='#FFF01F';
+  gw.appendChild(el);setTimeout(()=>el.remove(),800);
+}
+
+function loop(){
+  if(!G||G.state!=='running'){cancelAnimationFrame(G.raf);return;}
+  G.raf=requestAnimationFrame(loop);
+  const dt=1;
+  G.frame++;
+  const spd=G.dino.slow?G.speed*0.45:G.speed;
+
+  // score
+  G.score+=G.dino.slow?1:2;
+  if(G.comboTimer>0){G.comboTimer--;if(G.comboTimer===0)G.combo=0;}
+
+  // speed tier
+  const si=G.score<1500?0:G.score<4000?1:G.score<8000?2:3;
+  if(si!==G.speedIdx){G.speedIdx=si;G.speed=SPEEDS[si].spd;const sh=document.getElementById('speed-hud');sh.textContent=SPEEDS[si].name;sh.className='speed-hud '+SPEEDS[si].cls;}
+  else G.speed=SPEEDS[si].spd+(G.score/3000)*0.5;
+
+  // physics
+  const d=G.dino;
+  d.vy+=0.75;d.y+=d.vy;
+  if(d.y>=d.ground){d.y=d.ground;d.vy=0;d.jumps=0;}
+  d.trail.push({x:d.x,y:d.y,t:0});
+  if(d.trail.length>8)d.trail.shift();
+
+  // power up timer
+  if(d.invincible||d.slow){
+    G.puTimer-=dt;
+    document.getElementById('pu-fill').style.width=Math.max(0,G.puTimer/180*100)+'%';
+    if(G.puTimer<=0){d.invincible=false;d.slow=false;document.getElementById('pu-hud').style.display='none';}
+  }
+
+  // spawn obstacles
+  G.nextObstacle--;
+  if(G.nextObstacle<=0){
+    const h=38+Math.random()*30;
+    const w2=Math.random()>.4?22:35;
+    G.obstacles.push({x:canvas.width+10,y:d.ground-h+d.h,w:w2,h:h+d.h,type:Math.random()>.7?'double':'single'});
+    G.nextObstacle=Math.max(35,90-G.speedIdx*12-Math.floor(G.score/800)*3)+Math.floor(Math.random()*30);
+  }
+
+  // spawn coins
+  G.nextCoin--;
+  if(G.nextCoin<=0){
+    G.coins.push({x:canvas.width+10,y:d.ground-60-Math.random()*80,r:10,collected:false});
+    G.nextCoin=60+Math.floor(Math.random()*60);
+  }
+
+  // spawn powerups
+  G.nextPU--;
+  if(G.nextPU<=0){
+    const types=[{icon:'⭐',col:'#FFF01F',type:'inv'},{icon:'🌶',col:'#FF6B00',type:'slow'},{icon:'🪙',col:'#FFD700',type:'coin'}];
+    const pt=types[Math.floor(Math.random()*types.length)];
+    G.powerups.push({x:canvas.width+10,y:d.ground-80-Math.random()*60,...pt,r:14});
+    G.nextPU=200+Math.floor(Math.random()*200);
+  }
+
+  // move obstacles
+  let nearMissNow=false;
+  G.obstacles=G.obstacles.filter(o=>{
+    o.x-=spd;
+    if(!d.invincible){
+      const hit=d.x+d.w-10>o.x+4&&d.x+10<o.x+o.w-4&&d.y+d.h-6>o.y+4;
+      if(hit){endGame();return false;}
+      // near miss
+      if(Math.abs(d.x+d.w-o.x)<18&&d.y+d.h>o.y)nearMissNow=true;
+    }
+    return o.x>-60;
+  });
+
+  // near miss combo
+  if(nearMissNow&&!G.nearMiss){
+    G.nearMiss=true;G.combo++;G.comboTimer=60;G.score+=100*G.combo;
+    spawnFloatText(d.x+d.w/2,d.y-20,`NEAR MISS! x${G.combo}`,'#FF2D78');
+    if(G.combo>1){document.getElementById('combo-hud').style.display='block';document.getElementById('combo-hud').textContent=`x${G.combo} COMBO!`;}
+  }else if(!nearMissNow){G.nearMiss=false;}
+
+  // move coins
+  G.coins=G.coins.filter(c=>{
+    c.x-=spd;
+    if(!c.collected&&Math.hypot(d.x+d.w/2-c.x,d.y+d.h/2-c.y)<c.r+20){
+      c.collected=true;G.score+=50;spawnParticles(c.x,c.y,'#FFD700',6);
+      spawnFloatText(c.x,c.y,'+ 50 🪙','#FFD700');
+      return false;
+    }
+    return c.x>-30&&!c.collected;
+  });
+
+  // move powerups
+  G.powerups=G.powerups.filter(p=>{
+    p.x-=spd;
+    if(Math.hypot(d.x+d.w/2-p.x,d.y+d.h/2-p.y)<p.r+22){
+      if(p.type==='inv'){d.invincible=true;G.puTimer=180;showPUHud('⭐','#FFF01F');}
+      else if(p.type==='slow'){d.slow=true;G.puTimer=180;showPUHud('🌶','#FF6B00');}
+      else{G.score+=200;spawnFloatText(p.x,p.y,'+200 pts!','#FFD700');}
+      spawnParticles(p.x,p.y,p.col,10);
+      showToast(p.icon,p.type==='inv'?'Invincible! 🛡':p.type==='slow'?'Slow-mo activated! 🐢':'+200 bonus points!');
+      return false;
+    }
+    return p.x>-40;
+  });
+
+  // particles
+  G.particles=G.particles.filter(p=>{p.t+=0.05;p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;return p.t<p.life;});
+  G.floatTexts=G.floatTexts.filter(f=>{f.t+=0.04;f.y-=1.2;return f.t<1;});
+
+  // hud
+  document.getElementById('score-hud').textContent=G.score.toLocaleString();
+
+  draw(spd);
+}
+
+function showPUHud(icon,col){
+  const h=document.getElementById('pu-hud');h.style.display='flex';
+  document.getElementById('pu-icon').textContent=icon;
+  document.getElementById('pu-fill').style.background=col;
+  document.getElementById('pu-fill').style.width='100%';
+}
+
+function draw(spd){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // bg gradient
+  const gr=ctx.createLinearGradient(0,0,0,canvas.height);
+  gr.addColorStop(0,'#0A001A');gr.addColorStop(1,'#12002A');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // stars (parallax)
+  G.bgStars.forEach(s=>{
+    s.x-=spd*0.15;if(s.x<0)s.x=canvas.width;
+    const b=0.3+0.7*Math.abs(Math.sin(G.frame*0.02+s.b*10));
+    ctx.fillStyle=`rgba(255,255,255,${b*0.6})`;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+  });
+
+  // speed lines when fast
+  if(G.speedIdx>=2){
+    ctx.strokeStyle=`rgba(255,45,120,${(G.speedIdx-1)*0.04})`;ctx.lineWidth=1;
+    for(let i=0;i<8;i++){
+      const lx=(G.frame*spd*1.2+i*120)%canvas.width;
+      ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx-40,canvas.height);ctx.stroke();
+    }
+  }
+
+  // ground
+  ctx.fillStyle='#1E0A30';ctx.fillRect(0,canvas.height-60,canvas.width,60);
+  const gr2=ctx.createLinearGradient(0,canvas.height-62,0,canvas.height-56);
+  gr2.addColorStop(0,'#FF2D78');gr2.addColorStop(1,'transparent');
+  ctx.fillStyle=gr2;ctx.fillRect(0,canvas.height-62,canvas.width,6);
+
+  // ground pattern dots
+  ctx.fillStyle='rgba(255,45,120,0.12)';
+  for(let gx=((G.frame*spd)%40);gx<canvas.width;gx+=40)ctx.fillRect(gx,canvas.height-50,2,2);
+
+  // dino trail (ghost)
+  const d=G.dino;
+  d.trail.forEach((tr,i)=>{
+    const alpha=(i/d.trail.length)*0.15;
+    ctx.fillStyle=d.invincible?`rgba(255,240,31,${alpha})`:`rgba(0,229,255,${alpha})`;
+    ctx.fillRect(tr.x,tr.y,d.w,d.h);
+  });
+
+  // dino
+  const dc=d.invincible?'#FFF01F':d.slow?'#FF6B00':'#00E5FF';
+  if(d.invincible){ctx.shadowColor='#FFF01F';ctx.shadowBlur=20;}
+  else if(d.slow){ctx.shadowColor='#FF6B00';ctx.shadowBlur=12;}
+  else{ctx.shadowColor='#00E5FF';ctx.shadowBlur=8;}
+  // body
+  ctx.fillStyle=dc;ctx.fillRect(d.x,d.y,d.w,d.h);
+  // neck+head
+  ctx.fillRect(d.x+d.w-8,d.y-12,20,16);
+  // eye
+  ctx.shadowBlur=0;ctx.fillStyle='#0A001A';ctx.fillRect(d.x+d.w+5,d.y-9,5,5);
+  ctx.fillStyle='#FFF01F';ctx.fillRect(d.x+d.w+6,d.y-8,2,2);
+  // legs
+  ctx.fillStyle=dc;
+  const lphase=d.jumps>0?0:Math.sin(G.frame*0.35)*7;
+  ctx.fillRect(d.x+6,d.y+d.h,9,lphase>0?12:5);
+  ctx.fillRect(d.x+22,d.y+d.h,9,lphase<0?12:5);
+  // tail
+  ctx.fillRect(d.x-10,d.y+8,12,6);
+  ctx.fillRect(d.x-16,d.y+12,8,4);
+  ctx.shadowBlur=0;
+
+  // invincible shimmer ring
+  if(d.invincible){
+    ctx.strokeStyle=`rgba(255,240,31,${0.4+0.3*Math.sin(G.frame*0.3)})`;
+    ctx.lineWidth=3;ctx.beginPath();
+    ctx.ellipse(d.x+d.w/2,d.y+d.h/2,d.w*.8,d.h*.6,0,0,Math.PI*2);ctx.stroke();
+  }
+
+  // cacti
+  G.obstacles.forEach(o=>{
+    ctx.shadowColor='#FF2D78';ctx.shadowBlur=10;
+    ctx.fillStyle='#FF2D78';
+    ctx.fillRect(o.x,o.y,o.w,o.h);
+    ctx.fillRect(o.x-8,o.y+14,8,16);ctx.fillRect(o.x+o.w,o.y+18,8,12);
+    if(o.type==='double'){ctx.fillRect(o.x+o.w+12,o.y+8,o.w*.7,o.h*.8);ctx.fillRect(o.x+o.w+12-6,o.y+26,6,10);}
+    ctx.shadowBlur=0;
+  });
+
+  // coins
+  G.coins.forEach(c=>{
+    ctx.shadowColor='#FFD700';ctx.shadowBlur=14;
+    ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,200,0,0.5)';ctx.beginPath();ctx.arc(c.x-3,c.y-3,c.r*.5,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+  });
+
+  // powerups
+  G.powerups.forEach(p=>{
+    ctx.shadowColor=p.col;ctx.shadowBlur=18;
+    ctx.fillStyle=p.col+'33';
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.font=`${p.r*1.8}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(p.icon,p.x,p.y);
+  });
+
+  // particles
+  G.particles.forEach(p=>{
+    const a=1-p.t/p.life;
+    ctx.fillStyle=p.col+Math.floor(a*255).toString(16).padStart(2,'0');
+    ctx.fillRect(p.x,p.y,5,5);
+  });
+
+  // float texts
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  G.floatTexts.forEach(f=>{
+    ctx.globalAlpha=1-f.t;ctx.font='bold 15px "DM Sans", sans-serif';
+    ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);
+  });
+  ctx.globalAlpha=1;
+
+  // score glow ring
+  if(G.score>0&&G.frame%120<10){
+    ctx.fillStyle='rgba(255,240,31,0.03)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+function endGame(){
+  G.state='over';
+  cancelAnimationFrame(G.raf);
+  canvas.removeEventListener('click',onJump);
+  canvas.removeEventListener('touchstart',onJump);
+  document.removeEventListener('keydown',onKey);
+  document.getElementById('pu-hud').style.display='none';
+  document.getElementById('combo-hud').style.display='none';
+
+  // death explosion
+  spawnParticles(G.dino.x+G.dino.w/2,G.dino.y+G.dino.h/2,'#FF2D78',20);
+  spawnParticles(G.dino.x+G.dino.w/2,G.dino.y+G.dino.h/2,'#FFF01F',12);
+  for(let i=0;i<3;i++) setTimeout(()=>drawDeathFrame(),i*100);
+
+  // update leaderboard
+  const lb=cur?cur.lb:[];
+  lb.push({nm:'You 🦕',sc:G.score,you:true});
+  lb.sort((a,b)=>b.sc-a.sc);
+  const rank=lb.findIndex(e=>e.you)+1;
+  renderLB(lb);
+  delete lb.find(e=>e.you)?.you;
+
+  // show overlay
+  const medal=rank===1?'🏆':rank===2?'🥈':rank===3?'🥉':rank<=5?'⭐':'💀';
+  const msg=rank===1?'NEW RECORD! You are the best!':rank<=3?'Podium finish! Amazing!':rank<=5?'Top 5! Keep grinding!':'Better luck next time!';
+  const ov=document.getElementById('g-overlay');ov.style.display='flex';
+  ov.innerHTML=`
+    <div style="font-size:52px;margin-bottom:6px;">${medal}</div>
+    <h3>Game Over!</h3>
+    <div class="g-score-big">${G.score.toLocaleString()}</div>
+    <div class="g-rank">Rank <strong style="color:var(--yellow)">#${rank}</strong> · ${msg}</div>
+    <div class="tips-row" style="margin-top:12px;">
+      <div class="tip-chip"><span>🌶</span>${G.speedIdx>=3?'You hit Insane mode!':G.speedIdx>=2?'You hit Inferno!':G.speedIdx>=1?'You hit Spicy!':'Reach Spicy mode'}</div>
+    </div>
+    <button class="g-btn retry" onclick="startGame()" style="margin-top:8px;">Play Again 🔄</button>
+  `;
+}
+
+function drawDeathFrame(){
+  G.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;});
+  G.particles=G.particles.filter(p=>p.t<p.life);
+  // brief flash
+  ctx.fillStyle='rgba(255,45,120,0.15)';ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+renderHome();
+window.addEventListener('resize',()=>{if(activeTab==='g')resizeCanvas();});
+</script>
+</body>
+</html>
