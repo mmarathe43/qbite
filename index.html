@@ -22,10 +22,10 @@
   --rs: 12px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;overflow:hidden;}
+html,body{height:100%;height:calc(var(--vh,1vh) * 100);background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;overflow:hidden;overscroll-behavior:none;}
 
 /* ── SCREENS ── */
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;will-change:transform;}
+.screen{position:fixed;inset:0;height:100%;height:calc(var(--vh,1vh) * 100);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;will-change:transform;}
 .screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none;}
 .screen.slide-left{transform:translateX(-100%);opacity:0;pointer-events:none;}
 
@@ -119,8 +119,10 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
 .inp-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;}
 .inp{width:100%;background:var(--card);border:1.5px solid var(--card2);border-radius:var(--rs);padding:16px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:16px;outline:none;transition:border-color .2s;margin-bottom:16px;}
 .inp:focus{border-color:var(--yellow);}
-.party-row{display:flex;gap:8px;margin-bottom:20px;}
-.party-btn{flex:1;background:var(--card);border:1.5px solid var(--card2);border-radius:var(--rs);padding:14px 8px;color:var(--white);font-family:'Boogaloo',sans-serif;font-size:20px;cursor:pointer;transition:all .15s;text-align:center;}
+.party-scroll{overflow-x:auto;margin-bottom:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.party-scroll::-webkit-scrollbar{display:none;}
+.party-row{display:flex;gap:8px;width:max-content;padding:2px 2px 6px;}
+.party-btn{flex:0 0 52px;width:52px;height:52px;background:var(--card);border:1.5px solid var(--card2);border-radius:var(--rs);color:var(--white);font-family:'Boogaloo',sans-serif;font-size:19px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
 .party-btn.active{background:rgba(255,240,31,.12);border-color:var(--yellow);color:var(--yellow);}
 
 /* ── QUEUE ── */
@@ -156,12 +158,21 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
 .notify-card{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);border-radius:16px;padding:16px 18px;display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
 .notify-icon{font-size:26px;flex-shrink:0;margin-top:2px;}
 .notify-txt{font-size:13px;color:var(--cyan);line-height:1.55;font-weight:500;}
+.promo-card{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,240,31,.14),rgba(255,45,120,.1));border:1.5px solid rgba(255,240,31,.4);border-radius:18px;padding:18px;margin-bottom:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .15s;}
+.promo-card:active{transform:scale(.97);}
+.promo-glow{position:absolute;width:160px;height:160px;background:radial-gradient(circle,rgba(255,240,31,.25),transparent 70%);top:-60px;right:-40px;animation:promoPulse 2.5s ease-in-out infinite;}
+@keyframes promoPulse{0%,100%{opacity:.5;transform:scale(1);}50%{opacity:1;transform:scale(1.15);}}
+.promo-emoji{font-size:42px;margin-bottom:8px;position:relative;z-index:1;animation:float 3s ease-in-out infinite;}
+.promo-body{position:relative;z-index:1;margin-bottom:14px;}
+.promo-title{font-family:'Boogaloo',sans-serif;font-size:19px;color:var(--yellow);margin-bottom:4px;line-height:1.15;}
+.promo-sub{font-size:12.5px;color:var(--muted);line-height:1.5;max-width:280px;}
+.promo-btn{position:relative;z-index:1;background:var(--yellow);color:#12001F;border:none;border-radius:12px;padding:11px 28px;font-family:'Boogaloo',sans-serif;font-size:15px;letter-spacing:.3px;}
 
 /* ── MENU TAB ── */
 #tm{padding:16px 18px 100px;display:none;}
 
 /* ── GAME TAB ── */
-#tg{display:none;flex-direction:column;min-height:100%;}
+#tg{display:none;flex-direction:column;height:100%;overflow:hidden;}
 .lb-panel{background:var(--card);border-bottom:1px solid rgba(255,255,255,.06);padding:14px 18px;flex-shrink:0;}
 .lb-head{font-family:'Boogaloo',sans-serif;font-size:17px;color:var(--yellow);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
 .lb-subtitle{font-size:11px;color:var(--muted);font-weight:500;}
@@ -174,7 +185,7 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
 .lb-name{flex:1;font-weight:500;}
 .lb-score{font-family:'Boogaloo',sans-serif;font-size:15px;color:var(--yellow);}
 .you-tag{background:rgba(255,240,31,.15);border-radius:6px;padding:1px 7px;font-size:10px;color:var(--yellow);font-weight:700;border:1px solid rgba(255,240,31,.3);}
-.game-wrap{flex:1;position:relative;overflow:hidden;background:#0A001A;min-height:300px;}
+.game-wrap{flex:1;position:relative;overflow:hidden;background:#0A001A;min-height:0;}
 #gc{width:100%;height:100%;display:block;}
 .score-hud{position:absolute;top:12px;left:16px;z-index:10;display:flex;flex-direction:column;gap:4px;}
 .score-hud-num{font-family:'Boogaloo',sans-serif;font-size:28px;color:var(--yellow);text-shadow:0 0 14px rgba(255,240,31,.6);line-height:1;}
@@ -193,6 +204,7 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
 .g-overlay p{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.5;}
 .g-score-big{font-family:'Boogaloo',sans-serif;font-size:60px;color:var(--yellow);text-shadow:0 0 30px rgba(255,240,31,.5);line-height:1;margin-bottom:4px;}
 .g-rank{font-size:15px;font-weight:600;margin-bottom:20px;}
+.discount-unlock{background:rgba(255,240,31,.15);border:1.5px solid var(--yellow);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:16px;max-width:280px;}
 .g-btn{border:none;border-radius:14px;padding:15px 36px;font-family:'Boogaloo',sans-serif;font-size:19px;cursor:pointer;}
 .g-btn.start{background:var(--yellow);color:#12001F;}
 .g-btn.retry{background:var(--pink);color:#fff;}
@@ -296,15 +308,12 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
     <div class="join-title">Almost in! 🎟</div>
     <div class="join-sub">We'll ring you the moment your table's ready.</div>
     <label class="inp-label">Your Name</label>
-    <input class="inp" id="j-name" type="text" placeholder="Malhar" value="Malhar">
+    <input class="inp" id="j-name" type="text" placeholder="Enter your name">
     <label class="inp-label">Mobile (IVR call)</label>
-    <input class="inp" id="j-phone" type="tel" placeholder="+91 98765 43210" value="+91 98765 43210">
+    <input class="inp" id="j-phone" type="tel" placeholder="+91 98765 43210">
     <label class="inp-label">Party Size</label>
-    <div class="party-row">
-      <button class="party-btn" onclick="setPax(1)">1</button>
-      <button class="party-btn active" onclick="setPax(2)">2</button>
-      <button class="party-btn" onclick="setPax(3)">3</button>
-      <button class="party-btn" onclick="setPax(4)">4+</button>
+    <div class="party-scroll">
+      <div class="party-row" id="party-row"></div>
     </div>
   </div>
   <div class="fixed-bottom">
@@ -351,6 +360,15 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
         <div class="notify-icon">📞</div>
         <div class="notify-txt">We'll call <strong id="q-phone-show">+91 98765 43210</strong> the moment your table's ready. Keep your phone on!</div>
       </div>
+      <div class="promo-card" onclick="switchTab('g')">
+        <div class="promo-glow"></div>
+        <div class="promo-emoji">🦕</div>
+        <div class="promo-body">
+          <div class="promo-title">Beat the top score, win 10% off</div>
+          <div class="promo-sub">Top this restaurant's leaderboard while you wait and get 10% off your meal today.</div>
+        </div>
+        <button class="promo-btn">Play Now →</button>
+      </div>
       <button class="btn-main ghost" style="margin-bottom:10px;" onclick="simulateSeat()">🧪 Demo: Simulate my turn</button>
     </div>
     <!-- MENU -->
@@ -377,11 +395,10 @@ html,body{height:100%;background:var(--bg);color:var(--white);font-family:'DM Sa
             <div class="tip-chip"><span>🌶</span>Chili = slow-mo</div>
             <div class="tip-chip"><span>🪙</span>Coins = +50pts</div>
           </div>
-          <p>Dodge cacti, grab power-ups, climb the leaderboard. Your score gets saved to this restaurant forever.</p>
+          <p>Dodge cacti, grab power-ups, climb the leaderboard. <strong style="color:var(--yellow)">Beat the top score and get 10% off your meal.</strong></p>
           <button class="g-btn start" id="g-start-btn" onclick="startGame()">Start Game 🚀</button>
         </div>
       </div>
-      <div class="game-pad"></div>
     </div>
   </div>
 </div>
@@ -448,6 +465,11 @@ function openRest(id){
 }
 
 /* ====== JOIN ====== */
+function renderPartyRow(){
+  document.getElementById('party-row').innerHTML=Array.from({length:12},(_,i)=>i+1).map(n=>
+    `<button class="party-btn${n===pax?' active':''}" onclick="setPax(${n})">${n===12?'12+':n}</button>`
+  ).join('');
+}
 function setPax(n){pax=n;document.querySelectorAll('.party-btn').forEach((b,i)=>b.classList.toggle('active',i+1===n));}
 function joinQueue(){
   const name=document.getElementById('j-name').value||'Guest';
@@ -482,7 +504,11 @@ function switchTab(t){
   });
   document.getElementById('t'+t).style.display=t==='g'?'flex':'block';
   document.getElementById('tb-'+(t==='s'?'status':t==='m'?'menu':'game')).classList.add('active');
-  if(t==='g') setTimeout(resizeCanvas,50);
+  // lock outer scroll while on the game tab so iOS doesn't rubber-band the canvas container
+  document.querySelector('.q-scroll').style.overflowY = t==='g' ? 'hidden' : 'auto';
+  if(t==='g'){
+    requestAnimationFrame(()=>requestAnimationFrame(resizeCanvas));
+  }
 }
 
 /* ====== LEADERBOARD ====== */
@@ -530,11 +556,22 @@ function showToast(icon,msg){
 /* ====== GAME ENGINE ====== */
 const canvas=document.getElementById('gc');
 const ctx=canvas.getContext('2d');
+function cw(){ return canvas._cssW || canvas.clientWidth || 320; }
+function ch(){ return canvas._cssH || canvas.clientHeight || 320; }
 let G={state:'idle'};
 
 function resizeCanvas(){
   const w=document.getElementById('game-wrap');
-  canvas.width=w.clientWidth;canvas.height=w.clientHeight||320;
+  const cssW=w.clientWidth, cssH=w.clientHeight||320;
+  if(cssW===0||cssH===0) return; // layout not settled yet, caller will retry
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.style.width=cssW+'px';
+  canvas.style.height=cssH+'px';
+  canvas.width=Math.round(cssW*dpr);
+  canvas.height=Math.round(cssH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // store CSS-space dimensions for game logic (physics/drawing use CSS px, not device px)
+  canvas._cssW=cssW; canvas._cssH=cssH;
 }
 
 const SPEEDS=[
@@ -546,7 +583,7 @@ const SPEEDS=[
 
 function initGame(){
   resizeCanvas();
-  const ground=canvas.height-60;
+  const ground=ch()-60;
   G={
     state:'running',score:0,frame:0,
     dino:{x:70,y:ground,w:38,h:46,vy:0,ground,jumps:0,maxJumps:2,invincible:false,slow:false,trail:[]},
@@ -559,7 +596,7 @@ function initGame(){
     bgStars:[],speedLines:[]
   };
   // generate bg stars
-  for(let i=0;i<60;i++) G.bgStars.push({x:Math.random()*canvas.width,y:Math.random()*(canvas.height-80),r:Math.random()*1.5+.5,b:Math.random()});
+  for(let i=0;i<60;i++) G.bgStars.push({x:Math.random()*cw(),y:Math.random()*(ch()-80),r:Math.random()*1.5+.5,b:Math.random()});
 }
 
 function startGame(){
@@ -626,14 +663,14 @@ function loop(){
   if(G.nextObstacle<=0){
     const h=38+Math.random()*30;
     const w2=Math.random()>.4?22:35;
-    G.obstacles.push({x:canvas.width+10,y:d.ground-h+d.h,w:w2,h:h+d.h,type:Math.random()>.7?'double':'single'});
+    G.obstacles.push({x:cw()+10,y:d.ground-h+d.h,w:w2,h:h+d.h,type:Math.random()>.7?'double':'single'});
     G.nextObstacle=Math.max(35,90-G.speedIdx*12-Math.floor(G.score/800)*3)+Math.floor(Math.random()*30);
   }
 
   // spawn coins
   G.nextCoin--;
   if(G.nextCoin<=0){
-    G.coins.push({x:canvas.width+10,y:d.ground-60-Math.random()*80,r:10,collected:false});
+    G.coins.push({x:cw()+10,y:d.ground-60-Math.random()*80,r:10,collected:false});
     G.nextCoin=60+Math.floor(Math.random()*60);
   }
 
@@ -642,7 +679,7 @@ function loop(){
   if(G.nextPU<=0){
     const types=[{icon:'⭐',col:'#FFF01F',type:'inv'},{icon:'🌶',col:'#FF6B00',type:'slow'},{icon:'🪙',col:'#FFD700',type:'coin'}];
     const pt=types[Math.floor(Math.random()*types.length)];
-    G.powerups.push({x:canvas.width+10,y:d.ground-80-Math.random()*60,...pt,r:14});
+    G.powerups.push({x:cw()+10,y:d.ground-80-Math.random()*60,...pt,r:14});
     G.nextPU=200+Math.floor(Math.random()*200);
   }
 
@@ -709,15 +746,15 @@ function showPUHud(icon,col){
 }
 
 function draw(spd){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0,0,cw(),ch());
   // bg gradient
-  const gr=ctx.createLinearGradient(0,0,0,canvas.height);
+  const gr=ctx.createLinearGradient(0,0,0,ch());
   gr.addColorStop(0,'#0A001A');gr.addColorStop(1,'#12002A');
-  ctx.fillStyle=gr;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=gr;ctx.fillRect(0,0,cw(),ch());
 
   // stars (parallax)
   G.bgStars.forEach(s=>{
-    s.x-=spd*0.15;if(s.x<0)s.x=canvas.width;
+    s.x-=spd*0.15;if(s.x<0)s.x=cw();
     const b=0.3+0.7*Math.abs(Math.sin(G.frame*0.02+s.b*10));
     ctx.fillStyle=`rgba(255,255,255,${b*0.6})`;
     ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
@@ -727,20 +764,20 @@ function draw(spd){
   if(G.speedIdx>=2){
     ctx.strokeStyle=`rgba(255,45,120,${(G.speedIdx-1)*0.04})`;ctx.lineWidth=1;
     for(let i=0;i<8;i++){
-      const lx=(G.frame*spd*1.2+i*120)%canvas.width;
-      ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx-40,canvas.height);ctx.stroke();
+      const lx=(G.frame*spd*1.2+i*120)%cw();
+      ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx-40,ch());ctx.stroke();
     }
   }
 
   // ground
-  ctx.fillStyle='#1E0A30';ctx.fillRect(0,canvas.height-60,canvas.width,60);
-  const gr2=ctx.createLinearGradient(0,canvas.height-62,0,canvas.height-56);
+  ctx.fillStyle='#1E0A30';ctx.fillRect(0,ch()-60,cw(),60);
+  const gr2=ctx.createLinearGradient(0,ch()-62,0,ch()-56);
   gr2.addColorStop(0,'#FF2D78');gr2.addColorStop(1,'transparent');
-  ctx.fillStyle=gr2;ctx.fillRect(0,canvas.height-62,canvas.width,6);
+  ctx.fillStyle=gr2;ctx.fillRect(0,ch()-62,cw(),6);
 
   // ground pattern dots
   ctx.fillStyle='rgba(255,45,120,0.12)';
-  for(let gx=((G.frame*spd)%40);gx<canvas.width;gx+=40)ctx.fillRect(gx,canvas.height-50,2,2);
+  for(let gx=((G.frame*spd)%40);gx<cw();gx+=40)ctx.fillRect(gx,ch()-50,2,2);
 
   // dino trail (ghost)
   const d=G.dino;
@@ -824,7 +861,7 @@ function draw(spd){
 
   // score glow ring
   if(G.score>0&&G.frame%120<10){
-    ctx.fillStyle='rgba(255,240,31,0.03)';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='rgba(255,240,31,0.03)';ctx.fillRect(0,0,cw(),ch());
   }
 }
 
@@ -853,12 +890,14 @@ function endGame(){
   // show overlay
   const medal=rank===1?'🏆':rank===2?'🥈':rank===3?'🥉':rank<=5?'⭐':'💀';
   const msg=rank===1?'NEW RECORD! You are the best!':rank<=3?'Podium finish! Amazing!':rank<=5?'Top 5! Keep grinding!':'Better luck next time!';
+  const discountBanner = rank===1 ? `<div class="discount-unlock">🎉 10% off unlocked! Show this screen to your server.</div>` : '';
   const ov=document.getElementById('g-overlay');ov.style.display='flex';
   ov.innerHTML=`
     <div style="font-size:52px;margin-bottom:6px;">${medal}</div>
     <h3>Game Over!</h3>
     <div class="g-score-big">${G.score.toLocaleString()}</div>
     <div class="g-rank">Rank <strong style="color:var(--yellow)">#${rank}</strong> · ${msg}</div>
+    ${discountBanner}
     <div class="tips-row" style="margin-top:12px;">
       <div class="tip-chip"><span>🌶</span>${G.speedIdx>=3?'You hit Insane mode!':G.speedIdx>=2?'You hit Inferno!':G.speedIdx>=1?'You hit Spicy!':'Reach Spicy mode'}</div>
     </div>
@@ -870,10 +909,19 @@ function drawDeathFrame(){
   G.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;});
   G.particles=G.particles.filter(p=>p.t<p.life);
   // brief flash
-  ctx.fillStyle='rgba(255,45,120,0.15)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='rgba(255,45,120,0.15)';ctx.fillRect(0,0,cw(),ch());
 }
 
+/* ====== iOS VIEWPORT HEIGHT FIX ====== */
+function setVH(){
+  document.documentElement.style.setProperty('--vh', (window.innerHeight*0.01)+'px');
+}
+setVH();
+window.addEventListener('resize', setVH);
+window.addEventListener('orientationchange', ()=>{ setVH(); setTimeout(()=>{ setVH(); if(activeTab==='g') resizeCanvas(); }, 200); });
+
 renderHome();
+renderPartyRow();
 window.addEventListener('resize',()=>{if(activeTab==='g')resizeCanvas();});
 </script>
 </body>
